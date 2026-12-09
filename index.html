@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GLOW BLOCK: ASMR PUZZLE (1,500 Levels)</title>
+    <!-- Telegram Mini App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Live AdsGram Monetization SDK -->
+    <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           1. COSMIC JEWEL DESIGN TOKENS & COMPACT 100dvh VIEWPORT
+           ========================================================================== */
+        :root {
+            --bg-deep: #070a19;
+            --bg-mid: #101636;
+            --panel-glass: rgba(20, 27, 62, 0.86);
+            --panel-border: rgba(255, 255, 255, 0.16);
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --gold: #fbbf24;
+            --cyan: #38bdf8;
+            --purple: #a855f7;
+            --emerald: #10b981;
+            --rose: #f43f5e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 0%, #1d2659 0%, var(--bg-mid) 52%, var(--bg-deep) 100%);
+            font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #bg-particles-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ==========================================================================
+           2. ADAPTIVE APP SHELL (Fits Telegram Desktop & Mobile cleanly)
+           ========================================================================== */
+        #app-shell {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 460px;
+            height: 100dvh;
+            max-height: 900px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 8px 12px 10px;
+            overflow: hidden;
+        }
+
+        /* Global Top Bar */
+        .global-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .pill-badge {
+            background: var(--panel-glass);
+            border: 1px solid var(--panel-border);
+            backdrop-filter: blur(12px);
+            border-radius: 14px;
+            padding: 5px 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+            cursor: pointer;
+            transition: transform 0.14s ease;
+        }
+
+        .pill-badge:active {
+            transform: scale(0.94);
+        }
+
+        .coin-text {
+            color: var(--gold);
+        }
+
+        .plus-ad-tag {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            font-size: 0.68rem;
+            padding: 2px 6px;
+            border-radius: 7px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .vip-pill {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.35));
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            color: #fde68a;
+            font-size: 0.76rem;
+            white-space: nowrap;
+        }
+
+        .vip-pill.active-vip {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #090d16;
+            border-color: #fef08a;
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+        }
+
+        .sound-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            background: var(--panel-glass);
+            border: 1px solid var(--panel-border);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .sound-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* ==========================================================================
+           3. SCREENS CONTAINER
+           ========================================================================== */
+        .screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            width: 100%;
+            min-height: 0;
+            animation: fadeSlideIn 0.22s ease;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================================================
+           4. LOBBY SCREEN (Zero-clipping layout + Prominent Green Play CTA)
+           ========================================================================== */
+        #screen-lobby {
+            overflow-y: auto;
+            overflow-x: hidden;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 4px 0;
+            scrollbar-width: none;
+        }
+
+        #screen-lobby::-webkit-scrollbar {
+            display: none;
+        }
+
+        .lobby-brand {
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: clamp(1.6rem, 4.8vh, 2.15rem);
+            font-weight: 700;
+            line-height: 1.05;
+            background: linear-gradient(135deg, #38bdf8 0%, #c084fc 48%, #fb7185 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 14px rgba(168, 85, 247, 0.35));
+        }
+
+        .brand-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* Central Hero Level Card (Clickable directly to start) */
+        .hero-level-card {
+            background: linear-gradient(165deg, rgba(30, 41, 92, 0.92) 0%, rgba(15, 21, 51, 0.96) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 24px;
+            padding: clamp(10px, 1.8vh, 16px) 14px;
+            text-align: center;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .hero-level-card:hover {
+            border-color: rgba(56, 189, 248, 0.55);
+        }
+
+        .hero-level-card:active {
+            transform: scale(0.985);
+        }
+
+        .tier-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 12px;
+            border-radius: 99px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .tier-easy { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+        .tier-medium { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+        .tier-hard { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+        .tier-nightmare { background: rgba(244, 63, 94, 0.25); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.55); }
+
+        .level-emblem {
+            width: clamp(74px, 12.5vh, 98px);
+            height: clamp(74px, 12.5vh, 98px);
+            margin: 2px auto 8px;
+            border-radius: 26px;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 24px rgba(139, 92, 246, 0.5), inset 0 3px 4px rgba(255, 255, 255, 0.45);
+        }
+
+        .level-emblem-label {
+            font-size: 0.64rem;
+            letter-spacing: 1.4px;
+            opacity: 0.92;
+            font-weight: 700;
+        }
+
+        .level-emblem-num {
+            font-size: clamp(1.8rem, 4vh, 2.3rem);
+            font-weight: 700;
+            line-height: 1;
+            text-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        .level-emblem-max {
+            font-size: 0.62rem;
+            opacity: 0.82;
+            margin-top: 2px;
+        }
+
+        .objectives-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 7px 0;
+        }
+
+        .obj-box {
+            background: rgba(9, 13, 30, 0.68);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 6px;
+        }
+
+        .obj-label {
+            font-size: 0.64rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .obj-val {
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        .obstacle-hint {
+            font-size: 0.73rem;
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.07);
+            padding: 4px 10px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        /* Prominent Green Primary CTA Button */
+        .btn-play-hero {
+            width: 100%;
+            padding: clamp(12px, 1.9vh, 15px) 18px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+            font-family: inherit;
+            font-size: clamp(1.08rem, 2.4vh, 1.22rem);
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            box-shadow: 0 8px 26px rgba(16, 185, 129, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+            animation: heroPulse 2s infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-play-hero:hover {
+            filter: brightness(1.06);
+        }
+
+        .btn-play-hero:active {
+            transform: scale(0.96);
+        }
+
+        @keyframes heroPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 24px rgba(16, 185, 129, 0.5); }
+            50% { transform: scale(1.02); box-shadow: 0 10px 32px rgba(16, 185, 129, 0.75); }
+        }
+
+        /* Player Stats Row */
+        .lobby-stats-strip {
+            display: flex;
+            justify-content: space-around;
+            background: var(--panel-glass);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 6px 8px;
+            flex-shrink: 0;
+        }
+
+        .strip-item {
+            text-align: center;
+        }
+
+        .strip-item-val {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .strip-item-lbl {
+            font-size: 0.64rem;
+            color: var(--text-muted);
+        }
+
+        /* Bottom Navigation Bar */
+        .bottom-nav {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: rgba(13, 18, 42, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px;
+            padding: 5px;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .nav-tab {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 6px 4px;
+            border-radius: 13px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(139, 92, 246, 0.26));
+            color: #fff;
+            border: 1px solid rgba(56, 189, 248, 0.38);
+        }
+
+        .nav-tab span.tab-icon {
+            font-size: 1.05rem;
+        }
+
+        /* ==========================================================================
+           5. UPGRADES & THEMES SHOP SCREEN
+           ========================================================================== */
+        #screen-shop {
+            padding-top: 6px;
+            overflow-y: auto;
+        }
+
+        .shop-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 2px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .section-heading {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--cyan);
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 4px;
+        }
+
+        .upgrade-card {
+            background: var(--panel-glass);
+            border: 1px solid var(--panel-border);
+            border-radius: 18px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .upg-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .upg-icon-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        .upg-info h4 {
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .lvl-chip {
+            font-size: 0.66rem;
+            background: rgba(168, 85, 247, 0.25);
+            color: #e9d5ff;
+            padding: 1px 6px;
+            border-radius: 7px;
+        }
+
+        .upg-info p {
+            font-size: 0.71rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            line-height: 1.25;
+        }
+
+        .upg-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            align-items: flex-end;
+        }
+
+        .mini-buy-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 6px 9px;
+            font-family: inherit;
+            font-size: 0.73rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(135deg, #fbbf24, #d97706);
+            color: #090d16;
+            white-space: nowrap;
+        }
+
+        .mini-buy-btn:active {
+            transform: scale(0.94);
+        }
+
+        .mini-buy-btn.secondary {
+            background: rgba(56, 189, 248, 0.2);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+
+        .themes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding-bottom: 8px;
+        }
+
+        .theme-tile {
+            background: var(--panel-glass);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .theme-tile.equipped {
+            border-color: var(--cyan);
+            background: rgba(56, 189, 248, 0.14);
+        }
+
+        .swatch-row {
+            display: flex;
+            gap: 4px;
+        }
+
+        .swatch-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+
+        /* ==========================================================================
+           6. GAMEPLAY SCREEN HUD & BOOSTER BAR
+           ========================================================================== */
+        #screen-game {
+            justify-content: space-between;
+            padding-top: 4px;
+        }
+
+        .game-hud {
+            background: var(--panel-glass);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 7px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .hud-top-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hud-back-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border-radius: 10px;
+            padding: 4px 9px;
+            font-family: inherit;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .hud-level-title {
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--cyan);
+        }
+
+        .hud-goals-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        .goal-progress-wrap {
+            flex: 1;
+            height: 8px;
+            background: rgba(7, 10, 25, 0.85);
+            border-radius: 99px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        #hud-progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #38bdf8, #a855f7, #10b981);
+            border-radius: 99px;
+            transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        #canvas-container {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            min-height: 0;
+            margin: 3px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas#game-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 18px;
+            touch-action: none;
+            cursor: grab;
+        }
+
+        canvas#game-canvas:active {
+            cursor: grabbing;
+        }
+
+        #booster-banner {
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 99px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.5);
+            z-index: 15;
+            display: none;
+            white-space: nowrap;
+        }
+
+        .booster-dock {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
+        .booster-btn {
+            background: var(--panel-glass);
+            border: 1px solid var(--panel-border);
+            border-radius: 14px;
+            padding: 6px 4px;
+            color: #fff;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            position: relative;
+            transition: transform 0.14s ease, border-color 0.2s ease;
+        }
+
+        .booster-btn:active {
+            transform: scale(0.94);
+        }
+
+        .booster-btn.armed {
+            border-color: var(--gold);
+            background: rgba(245, 158, 11, 0.22);
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+        }
+
+        .booster-count-badge {
+            position: absolute;
+            top: -5px;
+            right: -3px;
+            background: var(--cyan);
+            color: #070a19;
+            font-size: 0.66rem;
+            font-weight: 800;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 99px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        /* ==========================================================================
+           7. MODALS & OVERLAYS
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(6, 9, 22, 0.86);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.hidden {
+            display: none;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 375px;
+            max-height: 92dvh;
+            overflow-y: auto;
+            background: linear-gradient(165deg, #1b2452 0%, #0f1433 100%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 26px;
+            padding: 20px 18px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+            animation: popModal 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popModal {
+            from { transform: scale(0.86); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 16px;
+            font-family: inherit;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 9px;
+        }
+
+        .btn-full:active {
+            transform: scale(0.96);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #090d16;
+            box-shadow: 0 8px 22px rgba(245, 158, 11, 0.42);
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+        }
+
+        .btn-subtle {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #cbd5e1;
+            font-size: 0.86rem;
+            padding: 10px;
+        }
+
+        .vip-perks-list {
+            text-align: left;
+            background: rgba(8, 12, 28, 0.65);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            border-radius: 16px;
+            padding: 12px;
+            margin: 12px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.81rem;
+        }
+
+        .security-note {
+            font-size: 0.71rem;
+            color: #94a3b8;
+            margin-top: 9px;
+            line-height: 1.35;
+        }
+
+        /* Toast Banner */
+        #toast {
+            position: fixed;
+            top: 48px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-90px);
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 99px;
+            font-size: 0.81rem;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Ambient Floating Particles Canvas -->
+    <canvas id="bg-particles-canvas"></canvas>
+
+    <!-- Toast Notification -->
+    <div id="toast">Message</div>
+
+    <!-- Main App Container -->
+    <div id="app-shell">
+        <!-- Global Top Bar -->
+        <header class="global-topbar">
+            <div class="pill-badge" id="topbar-coins-btn" title="Watch Ad for +100 Free Coins">
+                <span>🪙</span>
+                <span class="coin-text" id="ui-coins">100</span>
+                <span class="plus-ad-tag">+100 Free Coins (Ad)</span>
+            </div>
+
+            <div class="pill-badge vip-pill" id="topbar-vip-btn">
+                <span>👑</span>
+                <span id="ui-vip-label">NO-ADS $1.99</span>
+            </div>
+
+            <button class="sound-btn" id="topbar-sound-btn" aria-label="Toggle Sound">
+                <span id="ui-sound-icon" style="font-size: 1.05rem;">🔊</span>
+            </button>
+        </header>
+
+        <!-- ======================================================================
+             SCREEN 1: LOBBY / HOME SCREEN
+             ====================================================================== -->
+        <section id="screen-lobby" class="screen active">
+            <div class="lobby-brand">
+                <h1 class="brand-title">GLOW BLOCK</h1>
+                <p class="brand-sub">1,500 Levels • ASMR Puzzle</p>
+            </div>
+
+            <!-- Clickable Level Card -->
+            <div class="hero-level-card" id="hero-level-card" title="Click to Play Level">
+                <div class="tier-pill tier-easy" id="lobby-tier-badge">✨ EASY • TIER I</div>
+
+                <div class="level-emblem">
+                    <span class="level-emblem-label">LEVEL</span>
+                    <span class="level-emblem-num" id="lobby-level-num">1</span>
+                    <span class="level-emblem-max">/ 1,500</span>
+                </div>
+
+                <div class="objectives-row">
+                    <div class="obj-box">
+                        <div class="obj-label">Target Score</div>
+                        <div class="obj-val" style="color: #38bdf8;" id="lobby-target-score">285</div>
+                    </div>
+                    <div class="obj-box">
+                        <div class="obj-label">Lines Goal</div>
+                        <div class="obj-val" style="color: #f472b6;" id="lobby-target-lines">3 Lines</div>
+                    </div>
+                </div>
+
+                <div class="obstacle-hint" id="lobby-obstacle-hint">
+                    🧩 Clean 8×8 Board • Relaxing ASMR Mode
+                </div>
+            </div>
+
+            <!-- Prominent Green Primary CTA Button -->
+            <button class="btn-play-hero" id="btn-play-level">
+                <span>▶ PLAY LEVEL 1</span>
+            </button>
+
+            <!-- Compact Player Stats Strip -->
+            <div class="lobby-stats-strip">
+                <div class="strip-item">
+                    <div class="strip-item-val" id="lobby-rank">Novice</div>
+                    <div class="strip-item-lbl">Player Rank</div>
+                </div>
+                <div class="strip-item">
+                    <div class="strip-item-val" id="lobby-best-score">0</div>
+                    <div class="strip-item-lbl">High Score</div>
+                </div>
+                <div class="strip-item">
+                    <div class="strip-item-val" id="lobby-coin-mult">1.00x</div>
+                    <div class="strip-item-lbl">Coin Bonus</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SCREEN 2: UPGRADES, POWER-UPS & THEMES SHOP
+             ====================================================================== -->
+        <section id="screen-shop" class="screen">
+            <div class="shop-scroll-area">
+                <div class="section-heading">
+                    <span>⚡ POWER-UPS & UPGRADES</span>
+                    <button class="mini-buy-btn" id="shop-free-coins-btn">🎬 +100 Free Coins</button>
+                </div>
+                <div id="upgrades-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+                <div class="section-heading" style="margin-top: 4px;">
+                    <span>🎨 ASMR BLOCK THEMES</span>
+                </div>
+                <div class="themes-grid" id="themes-grid"></div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SCREEN 3: GAMEPLAY ARENA
+             ====================================================================== -->
+        <section id="screen-game" class="screen">
+            <div class="game-hud">
+                <div class="hud-top-line">
+                    <button class="hud-back-btn" id="btn-quit-to-lobby">🏠 Lobby</button>
+                    <span class="hud-level-title" id="hud-level-text">LEVEL 1</span>
+                    <span style="font-size:0.8rem; font-weight:700; color:#cbd5e1;" id="hud-score-text">0 / 285</span>
+                </div>
+                <div class="hud-goals-row">
+                    <span style="color:#f472b6;" id="hud-lines-text">Lines: 0/3</span>
+                    <div class="goal-progress-wrap">
+                        <div id="hud-progress-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="canvas-container">
+                <div id="booster-banner">Tap any block on the board to blast!</div>
+                <canvas id="game-canvas"></canvas>
+            </div>
+
+            <div class="booster-dock">
+                <button class="booster-btn" id="use-hammer-btn">
+                    <span class="booster-count-badge" id="count-hammer">2</span>
+                    <span style="font-size:1.22rem;">🔨</span>
+                    <span style="font-size:0.71rem; font-weight:700;">Hammer 3×3</span>
+                </button>
+                <button class="booster-btn" id="use-reroll-btn">
+                    <span class="booster-count-badge" id="count-reroll">2</span>
+                    <span style="font-size:1.22rem;">🎲</span>
+                    <span style="font-size:0.71rem; font-weight:700;">Mystic Reroll</span>
+                </button>
+                <button class="booster-btn" id="use-laser-btn">
+                    <span class="booster-count-badge" id="count-laser">1</span>
+                    <span style="font-size:1.22rem;">⚡</span>
+                    <span style="font-size:0.71rem; font-weight:700;">Prism Laser</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Bottom Navigation Tabs -->
+        <nav class="bottom-nav" id="bottom-nav">
+            <button class="nav-tab active" data-tab="lobby">
+                <span class="tab-icon">🏠</span>
+                <span>Lobby</span>
+            </button>
+            <button class="nav-tab" data-tab="shop">
+                <span class="tab-icon">🚀</span>
+                <span>Upgrades</span>
+            </button>
+            <button class="nav-tab" id="nav-vip-trigger">
+                <span class="tab-icon">👑</span>
+                <span>VIP No-Ads</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ==========================================================================
+         MODALS (WIN, OUT OF MOVES REVIVE + 2X COINS, VIP SUBSCRIPTION)
+         ========================================================================== -->
+
+    <!-- 1. Level Completed Modal -->
+    <div id="modal-win" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div style="font-size: 2.5rem; margin-bottom: 4px;">🎉🏆</div>
+            <h2 style="font-size: 1.5rem; font-weight: 700;" id="win-title">Level 1 Cleared!</h2>
+            <p style="color: var(--text-muted); font-size: 0.84rem; margin: 5px 0 12px;">
+                Awesome ASMR combo mastery!
+            </p>
+            <div style="background: rgba(8,12,28,0.7); border-radius: 16px; padding: 12px; margin-bottom: 12px;">
+                <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Level Reward</div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--gold); margin-top: 2px;" id="win-coins-earned">+40 🪙</div>
+            </div>
+            <button class="btn-full btn-gold" id="btn-win-2x-ad">
+                <span>🎬 Watch Ad for 2X Coins</span>
+            </button>
+            <button class="btn-full btn-green" id="btn-next-level">
+                <span>▶ Next Level</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. Out of Moves / Revive & 2X Run Coins Modal -->
+    <div id="modal-revive" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div style="font-size: 2.5rem; margin-bottom: 4px;">😱⚡</div>
+            <h2 style="font-size: 1.45rem; font-weight: 700;">Out of Moves!</h2>
+            <p style="color: var(--text-muted); font-size: 0.83rem; margin: 6px 0 12px;">
+                Blast the center 4×4 area & get 3 fresh blocks to finish this level!
+            </p>
+            <button class="btn-full btn-gold" id="btn-revive-watch-ad">
+                <span>🎬 Watch Ad to Revive</span>
+            </button>
+            <button class="btn-full btn-blue" id="btn-loss-2x-coins-ad">
+                <span>🎬 Watch Ad for 2X Run Coins (+<span id="loss-2x-amount">20</span> 🪙)</span>
+            </button>
+            <button class="btn-full btn-subtle" id="btn-revive-coins">
+                <span>🪙 Revive for 120 Coins</span>
+            </button>
+            <button class="btn-full btn-subtle" id="btn-fail-retry">
+                <span>Restart Level</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. VIP No-Ads Subscription Modal ($1.99 / Month) -->
+    <div id="modal-vip" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div style="font-size: 2.4rem; margin-bottom: 2px;">👑✨</div>
+            <h2 style="font-size: 1.42rem; font-weight: 700; color: #fde68a;">VIP PASS • $1.99/mo</h2>
+            <p style="color: var(--text-muted); font-size: 0.81rem; margin-top: 3px;">
+                Enjoy pure, uninterrupted ASMR relaxation!
+            </p>
+
+            <div class="vip-perks-list">
+                <div>🚫 <strong>100% Ad-Free Gameplay:</strong> Zero level-break ads for 30 days.</div>
+                <div>🪙 <strong>+50% Permanent Coin Boost:</strong> Earn coins faster for upgrades.</div>
+                <div>🎁 <strong>Instant VIP Bonus:</strong> +500 Coins & +2 of every Booster immediately.</div>
+                <div>👑 <strong>Royal Gold VIP Badge:</strong> Displayed on your profile.</div>
+            </div>
+
+            <button class="btn-full btn-gold" id="btn-buy-vip">
+                <span>💳 Subscribe $1.99 / Month</span>
+            </button>
+            <button class="btn-full btn-subtle" id="btn-demo-vip" style="font-size: 0.77rem;">
+                <span>🧪 Test Activate VIP (Creator Preview)</span>
+            </button>
+            <button class="btn-full btn-subtle" id="btn-close-vip">
+                <span>Close</span>
+            </button>
+
+            <p class="security-note">
+                🔒 <strong>100% Secure Payment:</strong> Processed directly by Telegram Official Payments / App Store. Zero card or bank details are ever stored in this app.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ==========================================================================
+         * LIVE MONETIZATION & VIP CONFIGURATION (AdsGram Block ID: 64526)
+         * ==========================================================================
+         */
+        const AD_CONFIG = {
+            maxLevels: 1500,
+            adsgramBlockId: "64526",   // Live AdsGram Rewarded Video Block ID
+            vipInvoiceUrl: "",         // Optional: Telegram Official Invoice Link from @BotFather
+            interstitialFrequency: 3   // Every 3 cleared levels (skipped when VIP is active)
+        };
+
+        /**
+         * ==========================================================================
+         * 6 UNLOCKABLE VISUAL THEMES
+         * ==========================================================================
+         */
+        const THEMES = [
+            {
+                id: "neon_jewel",
+                name: "Neon Jewel",
+                price: 0,
+                colors: [
+                    { main: "#06b6d4", light: "#67e8f9", dark: "#0e7490" },
+                    { main: "#f43f5e", light: "#fda4af", dark: "#be123c" },
+                    { main: "#8b5cf6", light: "#c4b5fd", dark: "#5b21b6" },
+                    { main: "#10b981", light: "#6ee7b7", dark: "#047857" },
+                    { main: "#f59e0b", light: "#fcd34d", dark: "#b45309" }
+                ]
+            },
+            {
+                id: "warm_bamboo",
+                name: "Warm Bamboo",
+                price: 200,
+                colors: [
+                    { main: "#d97706", light: "#fbbf24", dark: "#92400e" },
+                    { main: "#65a30d", light: "#a3e635", dark: "#3f6212" },
+                    { main: "#b45309", light: "#f59e0b", dark: "#78350f" },
+                    { main: "#c2410c", light: "#fb923c", dark: "#7c2d12" },
+                    { main: "#ca8a04", light: "#fde047", dark: "#854d0e" }
+                ]
+            },
+            {
+                id: "candy_pop",
+                name: "Candy Pop",
+                price: 450,
+                colors: [
+                    { main: "#ec4899", light: "#f9a8d4", dark: "#be185d" },
+                    { main: "#a855f7", light: "#d8b4fe", dark: "#7e22ce" },
+                    { main: "#14b8a6", light: "#5eead4", dark: "#0f766e" },
+                    { main: "#38bdf8", light: "#bae6fd", dark: "#0284c7" },
+                    { main: "#facc15", light: "#fef08a", dark: "#ca8a04" }
+                ]
+            },
+            {
+                id: "cyber_gold",
+                name: "Cyber Gold",
+                price: 800,
+                colors: [
+                    { main: "#eab308", light: "#fef08a", dark: "#854d0e" },
+                    { main: "#f97316", light: "#fdba74", dark: "#9a3412" },
+                    { main: "#06b6d4", light: "#a5f3fc", dark: "#155e75" },
+                    { main: "#e11d48", light: "#fda4af", dark: "#881337" },
+                    { main: "#10b981", light: "#a7f3d0", dark: "#065f46" }
+                ]
+            },
+            {
+                id: "emerald_zen",
+                name: "Emerald Zen",
+                price: 1200,
+                colors: [
+                    { main: "#059669", light: "#6ee7b7", dark: "#064e3b" },
+                    { main: "#0d9488", light: "#5eead4", dark: "#115e59" },
+                    { main: "#84cc16", light: "#bef264", dark: "#3f6212" },
+                    { main: "#0284c7", light: "#7dd3fc", dark: "#0c4a6e" },
+                    { main: "#eab308", light: "#fde047", dark: "#713f12" }
+                ]
+            },
+            {
+                id: "royal_amethyst",
+                name: "Royal Amethyst",
+                price: 1800,
+                colors: [
+                    { main: "#9333ea", light: "#d8b4fe", dark: "#581c87" },
+                    { main: "#4f46e5", light: "#a5b4fc", dark: "#312e81" },
+                    { main: "#db2777", light: "#f9a8d4", dark: "#831843" },
+                    { main: "#0284c7", light: "#7dd3fc", dark: "#0c4a6e" },
+                    { main: "#c026d3", light: "#f0abfc", dark: "#701a75" }
+                ]
+            }
+        ];
+
+        /**
+         * ==========================================================================
+         * BLOCK SHAPE POOLS BY DIFFICULTY
+         * ==========================================================================
+         */
+        const BASIC_SHAPES = [
+            [[1]], [[1, 1]], [[1], [1]],
+            [[1, 1, 1]], [[1], [1], [1]],
+            [[1, 1], [1, 1]],
+            [[1, 0], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [1, 0]], [[1, 1], [0, 1]]
+        ];
+
+        const MEDIUM_SHAPES = [
+            ...BASIC_SHAPES,
+            [[1, 1, 1, 1]], [[1], [1], [1], [1]],
+            [[1, 0], [1, 0], [1, 1]], [[0, 1], [0, 1], [1, 1]],
+            [[1, 1, 1], [1, 0, 0]], [[1, 1, 1], [0, 0, 1]],
+            [[1, 1, 1], [0, 1, 0]], [[0, 1, 0], [1, 1, 1]]
+        ];
+
+        const HARD_NIGHTMARE_SHAPES = [
+            ...MEDIUM_SHAPES,
+            [[1, 1, 1, 1, 1]], [[1], [1], [1], [1], [1]],
+            [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
+            [[1, 1, 0], [0, 1, 1]], [[0, 1, 1], [1, 1, 0]],
+            [[1, 0, 0], [1, 0, 0], [1, 1, 1]], [[0, 0, 1], [0, 0, 1], [1, 1, 1]],
+            [[0, 1, 0], [1, 1, 1], [0, 1, 0]], // Plus Pentomino
+            [[1, 1, 1], [1, 0, 1]]             // U-Shape Pentomino
+        ];
+
+        /**
+         * ==========================================================================
+         * 1,500-LEVEL PROGRESSIVE GENERATOR (EASY -> MEDIUM -> HARD -> NIGHTMARE)
+         * ==========================================================================
+         */
+        function generateLevelSpec(levelNum) {
+            const lvl = Math.max(1, Math.min(AD_CONFIG.maxLevels, levelNum));
+            let tier = "EASY • TIER I";
+            let tierClass = "tier-easy";
+            let targetScore = 250 + lvl * 35;
+            let targetLines = Math.min(3 + Math.floor(lvl / 12), 28);
+            let coinReward = 25 + Math.floor(lvl * 0.45);
+            let iceCount = 0;
+            let stoneCount = 0;
+            let hint = "🧩 Clean 8×8 Board • Relaxing ASMR Mode";
+            let shapePool = BASIC_SHAPES;
+
+            if (lvl <= 100) {
+                tier = "EASY • TIER I";
+                tierClass = "tier-easy";
+                shapePool = lvl < 25 ? BASIC_SHAPES : MEDIUM_SHAPES;
+            } else if (lvl <= 400) {
+                tier = "MEDIUM • TIER II";
+                tierClass = "tier-medium";
+                iceCount = Math.min(4 + Math.floor((lvl - 100) / 25), 14);
+                hint = `❄️ ${iceCount} Frozen Ice Tiles • Clear once to thaw!`;
+                shapePool = MEDIUM_SHAPES;
+            } else if (lvl <= 999) {
+                tier = "HARD • TIER III";
+                tierClass = "tier-hard";
+                iceCount = Math.min(6 + Math.floor((lvl - 400) / 60), 14);
+                stoneCount = Math.min(3 + Math.floor((lvl - 400) / 55), 12);
+                hint = `🪨 ${stoneCount} Obsidian Stones + ❄️ ${iceCount} Ice • Use Boosters!`;
+                shapePool = HARD_NIGHTMARE_SHAPES;
+            } else {
+                tier = "NIGHTMARE • TIER IV";
+                tierClass = "tier-nightmare";
+                iceCount = 12 + ((lvl - 1000) % 7);
+                stoneCount = 10 + Math.min(Math.floor((lvl - 1000) / 45), 10);
+                targetScore = 2200 + (lvl - 1000) * 18;
+                targetLines = Math.min(16 + Math.floor((lvl - 1000) / 35), 32);
+                coinReward = 120 + Math.floor((lvl - 1000) * 0.5);
+                hint = `🔥 NIGHTMARE FORTRESS: ${stoneCount} Stones & ${iceCount} Ice!`;
+                shapePool = HARD_NIGHTMARE_SHAPES;
+            }
+
+            const initialBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
+            let seed = lvl * 9301 + 49297;
+            const nextRand = () => {
+                seed = (seed * 1664525 + 1013904223) % 4294967296;
+                return seed / 4294967296;
+            };
+
+            const placeObstacle = (type, hp, count) => {
+                let placed = 0;
+                let attempts = 0;
+                while (placed < count && attempts < 220) {
+                    attempts++;
+                    const r = Math.floor(nextRand() * 8);
+                    const c = Math.floor(nextRand() * 8);
+                    if (initialBoard[r][c] === null) {
+                        initialBoard[r][c] = {
+                            type,
+                            hp,
+                            colorIdx: Math.floor(nextRand() * 5)
+                        };
+                        placed++;
+                    }
+                }
+            };
+
+            if (stoneCount > 0) placeObstacle("stone", 2, stoneCount);
+            if (iceCount > 0) placeObstacle("ice", 1, iceCount);
+
+            return {
+                level: lvl,
+                tier,
+                tierClass,
+                targetScore,
+                targetLines,
+                coinReward,
+                hint,
+                shapePool,
+                initialBoard
+            };
+        }
+
+        /**
+         * ==========================================================================
+         * WEB AUDIO API ASMR SYNTHESIZER
+         * ==========================================================================
+         */
+        class ASMRSound {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.adMuted = false;
+                this.scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
+            }
+
+            unlock() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
+                }
+                if (this.ctx && this.ctx.state === "suspended") {
+                    this.ctx.resume().catch(() => {});
+                }
+            }
+
+            ok() {
+                return this.ctx && !this.muted && !this.adMuted;
+            }
+
+            pickup() {
+                if (!this.ok()) return;
+                const t = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(340, t);
+                osc.frequency.exponentialRampToValueAtTime(560, t + 0.07);
+                g.gain.setValueAtTime(0.001, t);
+                g.gain.linearRampToValueAtTime(0.15, t + 0.015);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+                osc.connect(g); g.connect(this.ctx.destination);
+                osc.start(t); osc.stop(t + 0.085);
+            }
+
+            place() {
+                if (!this.ok()) return;
+                const t = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(220, t);
+                osc.frequency.exponentialRampToValueAtTime(75, t + 0.09);
+                g.gain.setValueAtTime(0.25, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+                osc.connect(g); g.connect(this.ctx.destination);
+                osc.start(t); osc.stop(t + 0.11);
+            }
+
+            clear(lines, combo) {
+                if (!this.ok()) return;
+                const t = this.ctx.currentTime;
+                const count = Math.min(3 + lines, 6);
+                const offset = Math.min(combo - 1, 3);
+                for (let i = 0; i < count; i++) {
+                    const freq = this.scale[(offset + i) % this.scale.length];
+                    const st = t + i * 0.055;
+                    const osc = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq, st);
+                    g.gain.setValueAtTime(0.001, st);
+                    g.gain.linearRampToValueAtTime(0.19, st + 0.015);
+                    g.gain.exponentialRampToValueAtTime(0.001, st + 0.34);
+                    osc.connect(g); g.connect(this.ctx.destination);
+                    osc.start(st); osc.stop(st + 0.35);
+                }
+            }
+
+            shatter() {
+                if (!this.ok()) return;
+                const t = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = "sawtooth";
+                osc.frequency.setValueAtTime(880, t);
+                osc.frequency.exponentialRampToValueAtTime(190, t + 0.12);
+                g.gain.setValueAtTime(0.14, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+                osc.connect(g); g.connect(this.ctx.destination);
+                osc.start(t); osc.stop(t + 0.14);
+            }
+
+            win() {
+                if (!this.ok()) return;
+                const t = this.ctx.currentTime;
+                [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, idx) => {
+                    const st = t + idx * 0.065;
+                    const osc = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(f, st);
+                    g.gain.setValueAtTime(0.001, st);
+                    g.gain.linearRampToValueAtTime(0.18, st + 0.02);
+                    g.gain.exponentialRampToValueAtTime(0.001, st + 0.42);
+                    osc.connect(g); g.connect(this.ctx.destination);
+                    osc.start(st); osc.stop(st + 0.44);
+                });
+            }
+
+            fail() {
+                if (!this.ok()) return;
+                const t = this.ctx.currentTime;
+                [440, 392, 329.63].forEach((f, idx) => {
+                    const st = t + idx * 0.14;
+                    const osc = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(f, st);
+                    g.gain.setValueAtTime(0.15, st);
+                    g.gain.exponentialRampToValueAtTime(0.001, st + 0.25);
+                    osc.connect(g); g.connect(this.ctx.destination);
+                    osc.start(st); osc.stop(st + 0.26);
+                });
+            }
+        }
+
+        /**
+         * ==========================================================================
+         * LIVE ADSGRAM SDK CONTROLLER (Block ID: 64526)
+         * ==========================================================================
+         */
+        class LiveAdsGramController {
+            constructor(sound, notifyFn) {
+                this.sound = sound;
+                this.notify = notifyFn;
+                this.adController = null;
+                this.busy = false;
+                this.initController();
+            }
+
+            initController() {
+                if (window.Adsgram && typeof window.Adsgram.init === "function") {
+                    try {
+                        this.adController = window.Adsgram.init({ blockId: AD_CONFIG.adsgramBlockId });
+                    } catch (err) {
+                        this.adController = null;
+                    }
+                }
+            }
+
+            /**
+             * Triggers live AdsGram Rewarded Video (`64526`) and executes `onRewardGranted`
+             * strictly inside `.then()` when watched to completion.
+             */
+            showRewardedAd(onRewardGranted, onSkippedOrUnavailable) {
+                if (this.busy) return;
+
+                if (!this.adController) {
+                    this.initController();
+                }
+
+                if (!this.adController) {
+                    this.notify("📺 Open inside Telegram Mini App to watch AdsGram video ads!");
+                    if (onSkippedOrUnavailable) onSkippedOrUnavailable();
+                    return;
+                }
+
+                this.busy = true;
+                this.sound.adMuted = true;
+
+                this.adController.show()
+                    .then(() => {
+                        this.busy = false;
+                        this.sound.adMuted = false;
+                        if (onRewardGranted) onRewardGranted();
+                    })
+                    .catch(() => {
+                        this.busy = false;
+                        this.sound.adMuted = false;
+                        this.notify("Ad skipped or temporarily unavailable. Try again in a moment!");
+                        if (onSkippedOrUnavailable) onSkippedOrUnavailable();
+                    });
+            }
+
+            /**
+             * Periodic break ad every N levels (bypassed automatically for active VIP users)
+             */
+            showPeriodicBreak(isVipActive, onFinished) {
+                if (isVipActive) {
+                    if (onFinished) onFinished();
+                    return;
+                }
+                if (!this.adController) {
+                    this.initController();
+                }
+                if (!this.adController) {
+                    if (onFinished) onFinished();
+                    return;
+                }
+
+                this.busy = true;
+                this.sound.adMuted = true;
+
+                this.adController.show()
+                    .then(() => {
+                        this.busy = false;
+                        this.sound.adMuted = false;
+                        if (onFinished) onFinished();
+                    })
+                    .catch(() => {
+                        this.busy = false;
+                        this.sound.adMuted = false;
+                        if (onFinished) onFinished();
+                    });
+            }
+        }
+
+        /**
+         * ==========================================================================
+         * LIVE MONETIZATION & VIP CONFIGURATION (AdsGram Block ID: 64530)
+         * ==========================================================================
+         */
+        const AD_CONFIG = {
+            maxLevels: 1500,
+            adsgramBlockId: "64530",   // Live AdsGram Rewarded Video Block ID
+            vipInvoiceUrl: "",         // Optional: Telegram Official Invoice Link from @BotFather
+            interstitialFrequency: 3   // Every 3 cleared levels (skipped when VIP is active)
+        };
+// ... existing code ... -->
